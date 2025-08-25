@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>磁盘空间不足 - 系统提示</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        system: {
+                            bg: '#f0f0f0',
+                            border: '#c0c0c0',
+                            title: '#003399',
+                            text: '#333333',
+                            warning: '#ffcc00',
+                            button: '#e8e8e8'
+                        }
+                    },
+                    fontFamily: {
+                        system: ['Segoe UI', 'Microsoft YaHei', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .system-shadow {
+                box-shadow: 1px 1px 0 #ffffff inset, 
+                           -1px -1px 0 #808080 inset,
+                           2px 2px 3px rgba(0,0,0,0.3);
+            }
+            .button-shadow {
+                box-shadow: 1px 1px 0 #ffffff inset, 
+                           -1px -1px 0 #808080 inset;
+            }
+            .button-press {
+                box-shadow: -1px -1px 0 #ffffff inset, 
+                           1px 1px 0 #808080 inset;
+                background-color: #d4d0c8;
+            }
+            .progress-bar {
+                background: linear-gradient(90deg, #000080 0%, #1084d0 50%, #000080 100%);
+                animation: progress 3s linear infinite;
+            }
+            @keyframes progress {
+                0% { width: 0%; }
+                100% { width: 100%; }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-200 min-h-screen flex items-center justify-center p-4 font-system text-system-text">
+    <!-- 模拟系统弹窗 -->
+    <div class="w-full max-w-md bg-system-bg border-2 border-system-border rounded-sm system-shadow p-1">
+        <!-- 标题栏 -->
+        <div class="bg-system-title text-white px-3 py-1 flex justify-between items-center text-sm">
+            <span>系统错误</span>
+            <div class="flex space-x-1">
+                <div class="w-5 h-5 flex items-center justify-center button-shadow bg-system-button text-xs">_</div>
+                <div class="w-5 h-5 flex items-center justify-center button-shadow bg-system-button text-xs">□</div>
+                <div class="w-5 h-5 flex items-center justify-center button-shadow bg-system-button text-xs">×</div>
+            </div>
+        </div>
+        
+        <!-- 内容区 -->
+        <div class="p-4">
+            <div class="flex items-start mb-4">
+                <!-- 系统警告图标 -->
+                <div class="w-12 h-12 bg-system-warning rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                    <i class="fa fa-exclamation-triangle text-2xl text-yellow-800"></i>
+                </div>
+                
+                <!-- 错误信息 -->
+                <div>
+                    <h2 class="font-bold text-lg mb-2">磁盘空间不足</h2>
+                    <p class="text-sm mb-2">
+                        本地磁盘 (C:) 可用空间不足，无法完成下载。
+                    </p>
+                    <p class="text-sm text-gray-600 mb-3">
+                        请删除不需要的文件，或释放至少 2.4 GB 空间后重试。
+                    </p>
+                    
+                    <!-- 虚假进度条 -->
+                    <div class="w-full h-4 border border-gray-400 bg-white mb-4 overflow-hidden">
+                        <div class="progress-bar h-full w-7/10"></div>
+                    </div>
+                    
+                    <p class="text-xs text-gray-500 mb-4">
+                        正在检查可用空间... (37%)
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 按钮区 -->
+            <div class="flex justify-end space-x-2">
+                <button id="fakeButton" class="px-4 py-1 border border-system-border button-shadow bg-system-button text-sm hover:bg-gray-200 transition-colors">
+                    取消
+                </button>
+                <a href="virus-warning.html">
+                    <button class="px-4 py-1 border border-system-border button-shadow bg-system-button text-sm hover:bg-gray-200 transition-colors">
+                        查看解决方案
+                    </button>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟按钮点击效果
+        document.getElementById('fakeButton').addEventListener('mousedown', function() {
+            this.classList.add('button-press');
+        });
+        document.getElementById('fakeButton').addEventListener('mouseup', function() {
+            this.classList.remove('button-press');
+        });
+        
+        // 随机更改标题栏文字增加真实感
+        const statusTexts = [
+            "磁盘空间不足 - 系统提示",
+            "正在计算可用空间...",
+            "警告: C盘空间不足",
+            "Windows 资源管理器"
+        ];
+        
+        setInterval(() => {
+            document.title = statusTexts[Math.floor(Math.random() * statusTexts.length)];
+        }, 4000);
+        
+        // 模拟系统卡顿效果（偶尔延迟）
+        setTimeout(() => {
+            document.body.style.opacity = "0.95";
+            setTimeout(() => {
+                document.body.style.opacity = "1";
+            }, 300);
+        }, 5000);
+    </script>
+</body>
+</html>
+    

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安全警报 - Windows Defender</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        security: {
+                            bg: '#fff',
+                            border: '#d0d0d0',
+                            title: '#005ca8',
+                            danger: '#d8000c',
+                            funny: '#ff6b00',
+                            text: '#333333',
+                            system: '#f0f0f0'
+                        }
+                    },
+                    fontFamily: {
+                        system: ['Segoe UI', 'Microsoft YaHei', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .window-shadow {
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15), 
+                           0 1px 3px rgba(0,0,0,0.1);
+            }
+            .alert-pulse {
+                animation: alert 2s infinite alternate;
+            }
+            @keyframes alert {
+                from { background-color: #fff; }
+                to { background-color: #fff8f8; }
+            }
+            .scan-line {
+                position: relative;
+                overflow: hidden;
+            }
+            .scan-line::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 2px;
+                background-color: rgba(255, 107, 0, 0.5);
+                animation: scan 2s linear infinite;
+            }
+            @keyframes scan {
+                0% { top: 0; }
+                100% { top: 100%; }
+            }
+            .progress-animate {
+                animation: progress 8s linear forwards;
+            }
+            @keyframes progress {
+                0% { width: 0%; }
+                40% { width: 40%; }
+                70% { width: 70%; }
+                100% { width: 100%; }
+            }
+            .funny-virus {
+                animation: float 3s ease-in-out infinite;
+            }
+            @keyframes float {
+                0% { transform: translateY(0px) rotate(0deg); }
+                50% { transform: translateY(-10px) rotate(5deg); }
+                100% { transform: translateY(0px) rotate(0deg); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-300/70 min-h-screen flex items-center justify-center p-4 font-system text-security-text">
+    <!-- 背景遮罩层 -->
+    <div class="fixed inset-0 bg-black/20 backdrop-blur-[2px] z-10"></div>
+    
+    <!-- 模拟系统警告弹窗 -->
+    <div class="w-full max-w-md bg-security-bg border border-security-border rounded-sm window-shadow p-0 alert-pulse relative z-20">
+        <!-- 标题栏 -->
+        <div class="bg-security-title text-white px-3 py-1.5 flex justify-between items-center text-sm select-none">
+            <div class="flex items-center">
+                <i class="fa fa-shield mr-2"></i>
+                <span>Windows Defender 安全中心</span>
+            </div>
+            <div class="flex">
+                <div class="w-7 h-7 flex items-center justify-center hover:bg-white/20 transition-colors" id="minimizeBtn">
+                    <i class="fa fa-window-minimize text-xs"></i>
+                </div>
+                <div class="w-7 h-7 flex items-center justify-center hover:bg-white/20 transition-colors" id="maximizeBtn">
+                    <i class="fa fa-window-maximize text-xs"></i>
+                </div>
+                <div class="w-7 h-7 flex items-center justify-center hover:bg-red-600 transition-colors" id="closeBtn">
+                    <i class="fa fa-times text-xs"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 内容区 -->
+        <div class="p-5 scan-line">
+            <div class="flex items-start mb-5">
+                <!-- 搞笑警告图标 -->
+                <div class="w-14 h-14 bg-orange-100 rounded-full flex items-center justify-center mr-4 flex-shrink-0 border border-orange-200">
+                    <i class="fa fa-meh-o text-3xl text-security-funny funny-virus"></i>
+                </div>
+                
+                <!-- 警告信息（真实风格+搞笑内容） -->
+                <div>
+                    <h2 class="font-bold text-lg mb-2 text-security-funny">检测到搞笑威胁 - Win32/朋友整蛊病毒.A</h2>
+                    <p class="text-sm mb-2 leading-relaxed">
+                        您的电脑被朋友的恶作剧感染，可能导致突然大笑、鼠标乱跑和间歇性"我好笨"弹窗。
+                    </p>
+                    <p class="text-sm mb-3 text-gray-700 space-y-1">
+                        <span>• 威胁来源: C:\Users\你的朋友\Downloads\偷偷下载的游戏.exe</span><br>
+                        <span>• 风险等级: 哈哈哈级（非致命但很丢人）</span><br>
+                        <span>• 检测时间: <span id="detectionTime"></span></span>
+                    </p>
+                    
+                    <!-- 动态进度条 -->
+                    <div class="bg-security-system p-2.5 border border-gray-300 rounded mb-4 text-xs">
+                        <div class="mb-1.5 flex justify-between">
+                            <span id="scanStatus">正在扫描"智商余额"...</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-gray-200 rounded overflow-hidden border border-gray-300">
+                            <div id="progressBar" class="bg-security-funny h-full w-0 progress-animate"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 按钮区 -->
+            <div class="flex justify-end space-x-3 pt-2 border-t border-gray-200">
+                <button id="ignoreBtn" class="px-4 py-1.5 border border-gray-300 bg-security-system text-sm hover:bg-gray-200 transition-colors">
+                    假装没看见
+                </button>
+                <button id="cleanBtn" class="px-6 py-1.5 border border-orange-500 bg-security-funny text-white text-sm hover:bg-orange-700 transition-colors">
+                    立即求饶（推荐）
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 设置当前时间
+        document.getElementById('detectionTime').textContent = new Date().toLocaleString();
+        
+        // 元素获取
+        const progressBar = document.getElementById('progressBar');
+        const progressPercent = document.getElementById('progressPercent');
+        const scanStatus = document.getElementById('scanStatus');
+        const cleanBtn = document.getElementById('cleanBtn');
+        const ignoreBtn = document.getElementById('ignoreBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const minimizeBtn = document.getElementById('minimizeBtn');
+        const maximizeBtn = document.getElementById('maximizeBtn');
+        const alertWindow = document.querySelector('.window-shadow');
+        
+        // 进度更新逻辑
+        let progressInterval = setInterval(() => {
+            const width = parseInt(progressBar.style.width || '0');
+            if (width < 100) {
+                progressBar.style.width = `${width + 1}%`;
+                progressPercent.textContent = `${width}%`;
+                
+                // 搞笑的扫描状态
+                if (width > 10) scanStatus.textContent = "发现朋友的嘲笑记录...";
+                if (width > 30) scanStatus.textContent = "正在分析你的囧事数据库...";
+                if (width > 50) scanStatus.textContent = "检测到智商正在离家出走...";
+                if (width > 70) scanStatus.textContent = "朋友正在屏幕后偷笑...";
+                if (width > 90) scanStatus.textContent = "准备生成求饶文案...";
+            } else {
+                clearInterval(progressInterval);
+                scanStatus.textContent = "威胁分析完成：你被整蛊了！";
+                cleanBtn.textContent = "给朋友道歉";
+            }
+        }, 80);
+        
+        // 搞笑音效
+        function playFunnySound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(660, audioContext.currentTime);
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            
+            // 滑稽的音调变化
+            oscillator.frequency.setValueAtTime(660, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(880, audioContext.currentTime + 0.2);
+            oscillator.frequency.setValueAtTime(523, audioContext.currentTime + 0.4);
+            
+            oscillator.start();
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.6);
+            oscillator.stop(audioContext.currentTime + 0.6);
+        }
+        
+        // 交互后播放音效
+        let soundPlayed = false;
+        document.addEventListener('click', () => {
+            if (!soundPlayed) {
+                playFunnySound();
+                soundPlayed = true;
+                setTimeout(() => playFunnySound(), 2000);
+            }
+        }, { once: true });
+        
+        // 按钮功能
+        cleanBtn.addEventListener('click', () => {
+            if (progressBar.style.width === '100%') {
+                alert('朋友回复："早知道你会中招，哈哈哈！"');
+                window.location.href = 'storage-error.html'; // 跳回容量不足页面
+            }
+        });
+        
+        // 关闭按钮恶作剧
+        closeBtn.addEventListener('click', () => {
+            const randomResponses = [
+                "想关？没门儿！",
+                "关闭不了，谁让你这么好骗～",
+                "略略略，就不让你关！",
+                "除非你承认自己上当了，不然关不掉哦"
+            ];
+            alert(randomResponses[Math.floor(Math.random() * randomResponses.length)]);
+        });
+        
+        // 最小化按钮恶作剧
+        minimizeBtn.addEventListener('click', () => {
+            alert("别想最小化！这个窗口会一直盯着你～");
+        });
+        
+        // 最大化按钮恶作剧
+        maximizeBtn.addEventListener('click', () => {
+            alertWindow.classList.toggle('max-w-4xl');
+            alert("变大了吧！是不是更显眼了？哈哈哈");
+        });
+        
+        // 忽略按钮恶作剧
+        ignoreBtn.addEventListener('click', () => {
+            if (confirm('确定要假装没看见吗？这样病毒会更嚣张哦～')) {
+                document.querySelector('.alert-pulse').classList.add('bg-yellow-50');
+                scanStatus.textContent = "病毒正在做鬼脸😜";
+            }
+        });
+    </script>
+</body>
+</html>
+    
